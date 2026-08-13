@@ -1,0 +1,383 @@
+/*
+  DIFFUSE, design notes.
+
+  Identity: brightfield wet lab. Each simulation lives in a round petri dish
+  sitting on a light table; the readouts sit beside it on the bench like a
+  lab notebook page.
+
+  Fonts: Bricolage Grotesque for display (wordmark, hooks, tab labels) and
+  Spline Sans Mono for everything that behaves like an instrument: controls,
+  readouts, receipts, plot ticks.
+
+  Palette, histology stains on agar:
+    --agar       #f1ecdf   the light table and the page
+    --glass      #fbfaf4   dish interior and plot paper
+    --ink        #24291f   dark olive ink; every measured number is ink
+    --methylene  #2b52a8   methylene blue stain, tab 01 WALK
+    --eosin      #c44e72   eosin pink stain, tab 02 MORPHOGEN
+    --malachite  #2f7d5a   malachite green stain, tab 03 TURING
+    --pencil     #a7a08c   faint rules, ticks, rim etching
+
+  Signature element: the dish. Every simulation is clipped to a circular
+  petri dish with a double glass rim and a specimen label etched around the
+  arc. House convention, used everywhere: measured curves are solid ink,
+  predicted curves are dashed stain. If a number is printed, the sim earned it.
+*/
+
+:root {
+  --agar: #f1ecdf;
+  --glass: #fbfaf4;
+  --ink: #24291f;
+  --methylene: #2b52a8;
+  --eosin: #c44e72;
+  --malachite: #2f7d5a;
+  --pencil: #a7a08c;
+  --disp: 'Bricolage Grotesque', sans-serif;
+  --mono: 'Spline Sans Mono', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  background: var(--agar);
+  background-image: radial-gradient(circle at 38% 40%, #f7f3e8 0%, var(--agar) 62%);
+  color: var(--ink);
+  font-family: var(--mono);
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+/* ------------------------------------------------------------- header --- */
+
+.bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 26px 8px;
+  border-bottom: 1px solid var(--pencil);
+}
+
+.brand { display: flex; align-items: baseline; gap: 14px; }
+
+.wordmark {
+  font-family: var(--disp);
+  font-weight: 800;
+  font-size: 27px;
+  letter-spacing: 0.06em;
+}
+
+.tagline {
+  font-size: 11px;
+  color: color-mix(in srgb, var(--ink) 62%, var(--agar));
+  letter-spacing: 0.02em;
+}
+
+.tabs { display: flex; gap: 6px; }
+
+.tab {
+  appearance: none;
+  border: none;
+  background: none;
+  font-family: var(--disp);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  color: color-mix(in srgb, var(--ink) 55%, var(--agar));
+  padding: 6px 12px 8px;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tab .dot { width: 8px; height: 8px; border-radius: 50%; opacity: 0.45; }
+.dot-walk { background: var(--methylene); }
+.dot-morphogen { background: var(--eosin); }
+.dot-turing { background: var(--malachite); }
+
+.tab .tab-num { font-family: var(--mono); font-size: 10px; opacity: 0.7; }
+
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--ink); }
+.tab.active .dot { opacity: 1; }
+.tab.active[data-tab="walk"] { border-bottom-color: var(--methylene); }
+.tab.active[data-tab="morphogen"] { border-bottom-color: var(--eosin); }
+.tab.active[data-tab="turing"] { border-bottom-color: var(--malachite); }
+
+/* --------------------------------------------------------------- main --- */
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 470px;
+  gap: 10px;
+  padding: 8px 22px;
+  min-height: 0;
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+.specimen {
+  position: relative;
+  width: min(76vh, calc(100vw - 580px));
+  aspect-ratio: 1;
+}
+
+.specimen[hidden] { display: none; }
+
+.dish {
+  position: absolute;
+  inset: 6.5%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--glass);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--ink) 22%, transparent),
+    0 0 0 7px color-mix(in srgb, var(--glass) 68%, transparent),
+    0 0 0 8px color-mix(in srgb, var(--ink) 14%, transparent),
+    0 14px 34px color-mix(in srgb, var(--ink) 16%, transparent),
+    inset 0 0 60px color-mix(in srgb, var(--pencil) 26%, transparent);
+}
+
+.dish::after {
+  /* inner glass rim, the second wall of the dish */
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--pencil) 55%, transparent);
+  pointer-events: none;
+}
+
+.dish canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#dish-turing { cursor: crosshair; touch-action: none; }
+
+.rim-label {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.rim-label text {
+  font-family: var(--mono);
+  font-size: 2.55px;
+  letter-spacing: 0.62px;
+  fill: color-mix(in srgb, var(--ink) 52%, var(--agar));
+}
+
+/* -------------------------------------------------------------- bench --- */
+
+.benchside {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.panel[hidden] { display: none; }
+
+.hook {
+  font-family: var(--disp);
+  font-weight: 600;
+  font-size: 15.5px;
+  line-height: 1.28;
+}
+
+.note {
+  font-size: 10.8px;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--ink) 72%, var(--agar));
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 14px;
+  padding: 9px 10px;
+  border: 1px solid var(--pencil);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--glass) 55%, transparent);
+}
+
+.ctl { display: flex; flex-direction: column; gap: 2px; font-size: 10.5px; }
+
+.ctl .ctl-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.ctl output { font-weight: 600; font-size: 10.5px; }
+
+.ctl input[type="range"] { width: 100%; height: 18px; }
+
+.panel-walk input[type="range"] { accent-color: var(--methylene); }
+.panel-morphogen input[type="range"] { accent-color: var(--eosin); }
+.panel-turing input[type="range"] { accent-color: var(--malachite); }
+
+.act {
+  appearance: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  background: var(--glass);
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  padding: 5px 10px;
+  cursor: pointer;
+  align-self: end;
+}
+
+.act:hover { background: var(--ink); color: var(--glass); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; grid-column: 1 / -1; }
+
+.chip {
+  appearance: none;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink);
+  background: none;
+  border: 1px solid var(--pencil);
+  border-radius: 3px;
+  padding: 4px 9px;
+  cursor: pointer;
+}
+
+.chip:hover { border-color: var(--ink); }
+
+.chip.active {
+  border-color: var(--malachite);
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--malachite) 35%, transparent);
+  font-weight: 600;
+}
+
+.plotrow { display: flex; flex-direction: column; gap: 2px; }
+
+.plot-cap {
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink) 58%, var(--agar));
+}
+
+.plotrow canvas {
+  width: 100%;
+  display: block;
+  border-radius: 3px;
+}
+
+#plot-msd, #plot-hist { height: 128px; }
+#plot-profile { height: 176px; }
+#plot-spec { height: 176px; }
+
+.readout {
+  font-size: 11px;
+  padding: 6px 9px;
+  border-left: 3px solid var(--pencil);
+  background: color-mix(in srgb, var(--glass) 60%, transparent);
+  min-height: 28px;
+}
+
+.panel-walk .readout { border-left-color: var(--methylene); }
+.panel-morphogen .readout { border-left-color: var(--eosin); }
+.panel-turing .readout { border-left-color: var(--malachite); }
+
+.readout b { font-weight: 700; }
+
+/* ---------------------------------------------------------------- log --- */
+
+.logbox {
+  flex: 1;
+  min-height: 90px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--pencil);
+  border-radius: 4px;
+  background: var(--glass);
+  overflow: hidden;
+}
+
+.logbox h2 {
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  padding: 5px 10px 4px;
+  border-bottom: 1px solid var(--pencil);
+  color: color-mix(in srgb, var(--ink) 70%, var(--agar));
+}
+
+.log-lines {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 10px 6px 14px;
+  border-left: 2px solid color-mix(in srgb, var(--eosin) 45%, var(--glass));
+  margin-left: 8px;
+  font-size: 10.6px;
+  line-height: 1.5;
+}
+
+.log-line { margin-bottom: 2px; }
+
+.log-tag {
+  font-weight: 600;
+  margin-right: 6px;
+  letter-spacing: 0.04em;
+}
+
+.tone-methylene .log-tag { color: var(--methylene); }
+.tone-eosin .log-tag { color: var(--eosin); }
+.tone-malachite .log-tag { color: var(--malachite); }
+.tone-ink .log-tag { color: var(--ink); }
+
+.log-line .meas { color: var(--ink); font-weight: 700; }
+.tone-methylene .pred { color: var(--methylene); }
+.tone-eosin .pred { color: var(--eosin); }
+.tone-malachite .pred { color: var(--malachite); }
+
+/* ------------------------------------------------------------- footer --- */
+
+.bar-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 6px 26px 9px;
+  border-top: 1px solid var(--pencil);
+  font-size: 10px;
+  color: color-mix(in srgb, var(--ink) 60%, var(--agar));
+}
+
+/* ------------------------------------------------- small screen mercy --- */
+
+@media (max-width: 1100px) {
+  main { grid-template-columns: 1fr; overflow-y: auto; }
+  body { overflow: auto; }
+  .specimen { width: min(70vw, 70vh); }
+}

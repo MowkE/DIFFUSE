@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIFFUSE</title>
+<meta name="description" content="Random walkers discover Fick's laws, an embryo reads its address off a fading gradient, and two chemicals argue themselves into leopard spots. Every number is measured live and checked against theory.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23fbfaf4' stroke='%2324291f' stroke-width='2'/%3E%3Ccircle cx='13' cy='14' r='3' fill='%232b52a8'/%3E%3Ccircle cx='20' cy='19' r='2' fill='%23c44e72'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Spline+Sans+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand">
+    <h1 class="wordmark">DIFFUSE</h1>
+    <p class="tagline">how random motion becomes law, and how it paints living things</p>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="walk"><span class="dot dot-walk"></span><span class="tab-num">01</span>WALK</button>
+    <button class="tab" data-tab="morphogen"><span class="dot dot-morphogen"></span><span class="tab-num">02</span>MORPHOGEN</button>
+    <button class="tab" data-tab="turing"><span class="dot dot-turing"></span><span class="tab-num">03</span>TURING</button>
+  </nav>
+</header>
+
+<main>
+  <section class="stage">
+
+    <div class="specimen" id="specimen-walk">
+      <div class="dish"><canvas id="dish-walk"></canvas></div>
+      <svg class="rim-label" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><path id="rim-arc-walk" d="M 50 2.6 a 47.4 47.4 0 1 1 -0.02 0"></path></defs>
+        <text><textPath href="#rim-arc-walk">DIFFUSE &#183; SPECIMEN 01 &#183; POINT RELEASE &#183; FICK WITHOUT FICK &#183; MSD = 4Dt &#183; THE DISH IS A WINDOW, THE WALKERS DO NOT STOP</textPath></text>
+      </svg>
+    </div>
+
+    <div class="specimen" id="specimen-morphogen" hidden>
+      <div class="dish"><canvas id="dish-morphogen"></canvas></div>
+      <svg class="rim-label" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><path id="rim-arc-morphogen" d="M 50 2.6 a 47.4 47.4 0 1 1 -0.02 0"></path></defs>
+        <text><textPath href="#rim-arc-morphogen">DIFFUSE &#183; SPECIMEN 02 &#183; FRENCH FLAG &#183; SOURCE AT WEST RIM &#183; LAMBDA = SQRT(D/K) &#183; POSITION IS READ, NEVER TOLD</textPath></text>
+      </svg>
+    </div>
+
+    <div class="specimen" id="specimen-turing" hidden>
+      <div class="dish"><canvas id="dish-turing"></canvas></div>
+      <svg class="rim-label" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><path id="rim-arc-turing" d="M 50 2.6 a 47.4 47.4 0 1 1 -0.02 0"></path></defs>
+        <text><textPath href="#rim-arc-turing">DIFFUSE &#183; SPECIMEN 03 &#183; GRAY-SCOTT &#183; DRAG TO PAINT A DISTURBANCE &#183; THE WAVELENGTH IS NOBODY'S CHOICE</textPath></text>
+      </svg>
+    </div>
+
+  </section>
+
+  <aside class="benchside">
+
+    <div class="panel panel-walk" id="panel-walk">
+      <p class="hook">A few thousand molecules stumble around with no plan. Nobody told them about Fick's laws. They write them anyway.</p>
+      <p class="note">Ink released at the center of the dish, each walker taking fixed-length steps in random directions. The mean squared displacement grows as a straight line whose slope hands us the diffusion coefficient, and the histogram of positions settles onto the Gaussian that Fick's second law predicts. Neither law appears anywhere in the code that moves the walkers.</p>
+      <div class="controls">
+        <label class="ctl"><span class="ctl-row">step length <output id="out-walk-step">3.0 px</output></span>
+          <input type="range" id="walk-step" min="1" max="6" step="0.5" value="3"></label>
+        <label class="ctl"><span class="ctl-row">step rate <output id="out-walk-rate">90 /s</output></span>
+          <input type="range" id="walk-rate" min="30" max="240" step="10" value="90"></label>
+        <label class="ctl"><span class="ctl-row">walkers <output id="out-walk-n">4000</output></span>
+          <input type="range" id="walk-n" min="1000" max="8000" step="500" value="4000"></label>
+        <button class="act" id="walk-restart">fresh drop</button>
+      </div>
+      <div class="plotrow">
+        <span class="plot-cap">mean squared displacement, px&#178; against seconds</span>
+        <canvas id="plot-msd"></canvas>
+      </div>
+      <div class="plotrow">
+        <span class="plot-cap">density along x, counts against px</span>
+        <canvas id="plot-hist"></canvas>
+      </div>
+      <p class="readout" id="walk-readout">warming up, first receipt lands after a couple of seconds</p>
+    </div>
+
+    <div class="panel panel-morphogen" id="panel-morphogen" hidden>
+      <p class="hook">One edge of the embryo leaks a signal, everywhere else it decays. Cells read their address off the fading gradient.</p>
+      <p class="note">The capsule is a stand-in embryo, 200 cells long. A morphogen source is clamped at the left rim and decays everywhere at rate k while diffusing with coefficient D. At steady state the profile is exponential with length scale lambda = sqrt(D/k). The lower half shows the French flag readout (Wolpert 1969): bands appear where concentration crosses two fixed thresholds, head then thorax then tail. The dust is cosmetic, the profile is not.</p>
+      <div class="controls">
+        <label class="ctl"><span class="ctl-row">diffusion D <output id="out-morph-d">48 cell&#178;/s</output></span>
+          <input type="range" id="morph-d" min="10" max="90" step="1" value="48"></label>
+        <label class="ctl"><span class="ctl-row">decay k <output id="out-morph-k">0.030 /s</output></span>
+          <input type="range" id="morph-k" min="0.010" max="0.090" step="0.001" value="0.030"></label>
+        <button class="act" id="morph-restart">rinse and refill</button>
+      </div>
+      <div class="plotrow">
+        <span class="plot-cap">concentration against position, thresholds ruled in pencil</span>
+        <canvas id="plot-profile"></canvas>
+      </div>
+      <p class="readout" id="morph-readout">filling the embryo, receipt lands at steady state</p>
+    </div>
+
+    <div class="panel panel-turing" id="panel-turing" hidden>
+      <p class="hook">Two chemicals, one feeding and one eating, diffusing at different speeds. That is the entire recipe for leopard spots.</p>
+      <p class="note">Gray-Scott reaction-diffusion on a 256 by 256 grid, running in a WebGL2 fragment shader when the hardware allows. Drag on the dish to paint a disturbance and watch it heal at the same spacing. The receipt compares the pattern's measured wavelength, from a radial FFT of the live field, against the fastest-growing mode found by linear stability analysis of these exact parameters. The pattern is never told what size to be.</p>
+      <div class="controls">
+        <div class="chips" id="turing-chips"></div>
+        <button class="act" id="turing-reseed">clear and reseed</button>
+        <span class="ctl" style="align-self:center" id="turing-mode">engine: checking</span>
+      </div>
+      <div class="plotrow">
+        <span class="plot-cap">radial power against mode number, peak marks the wavelength</span>
+        <canvas id="plot-spec"></canvas>
+      </div>
+      <p class="readout" id="turing-readout">seeding the dish</p>
+      <p class="note" id="turing-bio"></p>
+    </div>
+
+    <section class="logbox">
+      <h2>RECEIPTS</h2>
+      <div class="log-lines" id="log-lines"></div>
+    </section>
+
+  </aside>
+</main>
+
+<footer class="bar-foot">
+  <span>After Turing (1952), Gray and Scott (1984), Pearson (1993), Wolpert (1969).</span>
+  <span>No libraries, no build step. Solid ink is measured, dashed stain is predicted.</span>
+</footer>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
