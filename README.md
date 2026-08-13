@@ -38,7 +38,11 @@ The Turing rows deserve a footnote: linear stability analysis predicts the wavel
 
 ## Screenshots
 
-Images land here shortly. The live page is the better screenshot anyway.
+![Specimen 01, the random walk dish](shots/walk.png)
+
+![Specimen 02, the morphogen gradient](shots/morphogen.png)
+
+![Specimen 03, Gray-Scott stripes](shots/turing.png)
 
 ## Running it
 
